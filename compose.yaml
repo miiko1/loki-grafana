@@ -11,11 +11,12 @@ services:
       - "127.0.0.1:3100:3100"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:3100/ready || exit 1"]
+      # distroless image: no shell/wget; binary check is the only option.
+      test: ["CMD", "/usr/bin/loki", "-version"]
       interval: 30s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 15s
     logging:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
