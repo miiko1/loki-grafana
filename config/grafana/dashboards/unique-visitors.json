@@ -1,42 +1,133 @@
 {
   "uid": "caddy-unique-visitors",
-  "title": "Caddy — Unique Visitors",
-  "tags": ["caddy", "loki"],
+  "title": "Caddy \u2014 Unique Visitors",
+  "tags": [
+    "caddy",
+    "loki"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "refresh": "5m",
-  "time": {"from": "now-7d", "to": "now"},
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
       "title": "Unique IPs (24h)",
-      "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "area"},
-      "targets": [{"refId": "A", "query": "count(count by (remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))", "instant": true}]
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))",
+          "queryType": "instant"
+        }
+      ]
     },
     {
       "id": 2,
       "type": "timeseries",
       "title": "Unique IPs per hour, by site",
-      "gridPos": {"h": 10, "w": 16, "x": 8, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
-      "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "count by (host) (count by (host, remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[1h])))", "legendFormat": "{{host}}"}]
+      "gridPos": {
+        "h": 10,
+        "w": 16,
+        "x": 8,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 10,
+            "showLegend": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}}",
+          "expr": "count by (host) (count by (host, remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[1h])))",
+          "queryType": "range"
+        }
+      ]
     },
     {
       "id": 3,
       "type": "table",
       "title": "Unique IPs (24h) by site",
-      "gridPos": {"h": 10, "w": 8, "x": 0, "y": 4},
-      "datasource": {"type": "loki", "uid": "loki"},
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
       "transformations": [
-        {"id": "seriesToColumns"},
-        {"id": "organize", "options": {"excludeByName": {"Time": true}, "indexByName": {}, "renameByName": {"Value #A": "unique IPs"}}}
+        {
+          "id": "seriesToColumns"
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "Value #A": "unique IPs"
+            }
+          }
+        }
       ],
-      "targets": [{"refId": "A", "query": "count by (host) (count by (host, remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))", "instant": true, "format": "table"}]
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "expr": "count by (host) (count by (host, remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))",
+          "queryType": "instant"
+        }
+      ]
     }
   ]
 }

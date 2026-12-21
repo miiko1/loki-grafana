@@ -1,45 +1,163 @@
 {
   "uid": "caddy-errors",
-  "title": "Caddy — Errors (4xx/5xx)",
-  "tags": ["caddy", "loki"],
+  "title": "Caddy \u2014 Errors (4xx/5xx)",
+  "tags": [
+    "caddy",
+    "loki"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "refresh": "5m",
-  "time": {"from": "now-24h", "to": "now"},
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "timeseries",
       "title": "4xx/5xx by site (per hour)",
-      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"custom": {"fillOpacity": 20, "showLegend": true}}, "overrides": []},
-      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["sum"]}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "sum by (host) (count_over_time({job=\"caddy\", status=~\"[45]..\"}[1h]))", "legendFormat": "{{host}}"}]
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 20,
+            "showLegend": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}}",
+          "expr": "sum by (host) (count_over_time({job=\"caddy\", status=~\"[45]..\"}[1h]))",
+          "queryType": "range"
+        }
+      ]
     },
     {
       "id": 2,
       "type": "timeseries",
       "title": "Top error URIs",
-      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
-      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "topk(5, sum by (uri) (count_over_time({job=\"caddy\", status=~\"[45]..\"} | json uri=\"request.uri\" [1h])))", "legendFormat": "{{uri}}"}]
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 10,
+            "showLegend": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{uri}}",
+          "expr": "topk(5, sum by (uri) (count_over_time({job=\"caddy\", status=~\"[45]..\"} | json uri=\"request.uri\" [1h])))",
+          "queryType": "range"
+        }
+      ]
     },
     {
       "id": 3,
       "type": "timeseries",
       "title": "Status class trend (per hour)",
-      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 10},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"custom": {"fillOpacity": 30, "stacking": {"mode": "normal"}, "showLegend": true}}, "overrides": []},
-      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 30,
+            "stacking": {
+              "mode": "normal"
+            },
+            "showLegend": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
       "targets": [
-        {"refId": "A", "query": "sum(count_over_time({job=\"caddy\", status=~\"2..\"}[1h]))", "legendFormat": "2xx"},
-        {"refId": "B", "query": "sum(count_over_time({job=\"caddy\", status=~\"3..\"}[1h]))", "legendFormat": "3xx"},
-        {"refId": "C", "query": "sum(count_over_time({job=\"caddy\", status=~\"4..\"}[1h]))", "legendFormat": "4xx"},
-        {"refId": "D", "query": "sum(count_over_time({job=\"caddy\", status=~\"5..\"}[1h]))", "legendFormat": "5xx"}
+        {
+          "refId": "A",
+          "legendFormat": "2xx",
+          "expr": "sum(count_over_time({job=\"caddy\", status=~\"2..\"}[1h]))",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "3xx",
+          "expr": "sum(count_over_time({job=\"caddy\", status=~\"3..\"}[1h]))",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "4xx",
+          "expr": "sum(count_over_time({job=\"caddy\", status=~\"4..\"}[1h]))",
+          "queryType": "range"
+        },
+        {
+          "refId": "D",
+          "legendFormat": "5xx",
+          "expr": "sum(count_over_time({job=\"caddy\", status=~\"5..\"}[1h]))",
+          "queryType": "range"
+        }
       ]
     }
   ]

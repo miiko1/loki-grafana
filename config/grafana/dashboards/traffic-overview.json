@@ -1,68 +1,255 @@
 {
   "uid": "caddy-traffic-overview",
-  "title": "Caddy — Traffic Overview",
-  "tags": ["caddy", "loki"],
+  "title": "Caddy \u2014 Traffic Overview",
+  "tags": [
+    "caddy",
+    "loki"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "refresh": "1m",
-  "time": {"from": "now-24h", "to": "now"},
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
       "title": "Requests (24h)",
-      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "area"},
-      "targets": [{"refId": "A", "query": "sum(count_over_time({job=\"caddy\"}[24h]))", "instant": true}]
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"caddy\"}[24h]))",
+          "queryType": "instant"
+        }
+      ]
     },
     {
       "id": 2,
       "type": "stat",
       "title": "Unique IPs (24h)",
-      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"},
-      "targets": [{"refId": "A", "query": "count(count by (remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))", "instant": true}]
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))",
+          "queryType": "instant"
+        }
+      ]
     },
     {
       "id": 3,
       "type": "stat",
       "title": "Sites (hosts seen)",
-      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"},
-      "targets": [{"refId": "A", "query": "count(count by (host) (count_over_time({job=\"caddy\"}[24h])))", "instant": true}]
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (host) (count_over_time({job=\"caddy\"}[24h])))",
+          "queryType": "instant"
+        }
+      ]
     },
     {
       "id": 4,
       "type": "stat",
       "title": "Error rate (24h)",
-      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"unit": "percentunit", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.05}, {"color": "red", "value": 0.2}]}}, "overrides": []},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"},
-      "targets": [{"refId": "A", "query": "sum(count_over_time({job=\"caddy\", status=~\"[45]..\"}[24h])) / sum(count_over_time({job=\"caddy\"}[24h]))", "instant": true}]
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"caddy\", status=~\"[45]..\"}[24h])) / sum(count_over_time({job=\"caddy\"}[24h]))",
+          "queryType": "instant"
+        }
+      ]
     },
     {
       "id": 5,
       "type": "timeseries",
       "title": "Requests/s by site",
-      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 4},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"unit": "reqps", "custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
-      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"]}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "sum by (host) (rate({job=\"caddy\"}[5m]))", "legendFormat": "{{host}}"}]
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "fillOpacity": 10,
+            "showLegend": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}}",
+          "expr": "sum by (host) (rate({job=\"caddy\"}[5m]))",
+          "queryType": "range"
+        }
+      ]
     },
     {
       "id": 6,
       "type": "timeseries",
       "title": "Status codes (per hour)",
-      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 4},
-      "datasource": {"type": "loki", "uid": "loki"},
-      "fieldConfig": {"defaults": {"unit": "short", "custom": {"fillOpacity": 30, "stacking": {"mode": "normal"}, "showLegend": true}}, "overrides": []},
-      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "sum by (status) (count_over_time({job=\"caddy\"}[1h]))", "legendFormat": "{{status}}"}]
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 30,
+            "stacking": {
+              "mode": "normal"
+            },
+            "showLegend": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{status}}",
+          "expr": "sum by (status) (count_over_time({job=\"caddy\"}[1h]))",
+          "queryType": "range"
+        }
+      ]
     }
   ]
 }
