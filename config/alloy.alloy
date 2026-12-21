@@ -31,7 +31,7 @@ loki.process "caddy" {
       method    = "request.method",
       remote_ip = "request.remote_ip",
       status    = "to_string(status)",
-      is_access = "starts_with(logger, 'http.log.access')",
+      is_access = "logger != null && starts_with(logger, 'http.log.access')",
     }
   }
 
