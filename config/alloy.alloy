@@ -41,7 +41,7 @@ loki.process "caddy" {
   // explicit enumeration; RE2 has no negative lookahead.)
   stage.drop {
     source     = "logger"
-    expression = "^(tls|http|admin|http\\.auto_https|http\\.log)$"
+    expression = "^(tls|http|admin)(\\..*)?$"
   }
 
   // Caddy lifecycle lines have no logger field at all (boot/shutdown/GOMEMLIMIT).
