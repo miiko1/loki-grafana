@@ -58,6 +58,7 @@ services:
       - ./config/alloy.alloy:/etc/alloy/config.alloy:ro
       - /run/systemd/journal/socket:/run/systemd/journal/socket
       - /var/log/journal:/var/log/journal:ro
+      - /opt/geoip/GeoLite2-City.mmdb:/geoip/GeoLite2-City.mmdb:ro
       - alloy_data:/var/lib/alloy/data
     depends_on:
       loki:

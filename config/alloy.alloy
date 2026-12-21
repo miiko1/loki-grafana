@@ -56,12 +56,26 @@ loki.process "caddy" {
     action_on_failure = "skip"
   }
 
+  // GeoIP enrichment of the visitor IP (request.remote_ip). Private/LAN ranges
+  // resolve to no country record, so they get no geoip labels and are excluded
+  // by the geoip_country_code!="" filter in queries. DB is bind-mounted read-only.
+  stage.geoip {
+    source  = "remote_ip"
+    db      = "/geoip/GeoLite2-City.mmdb"
+    db_type = "city"
+  }
+
   stage.labels {
     values = {
       host      = "",
       method    = "",
       remote_ip = "",
       status    = "",
+      geoip_country_code       = "",
+      geoip_country_name       = "",
+      geoip_city_name          = "",
+      geoip_location_latitude  = "",
+      geoip_location_longitude = "",
     }
   }
 }
