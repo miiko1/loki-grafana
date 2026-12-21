@@ -10,6 +10,7 @@
 loki.source.journal "caddy" {
   matches    = "SYSLOG_IDENTIFIER=caddy"
   max_age    = "720h" // backfill depth on (re)start, bounded by journald retention
+  path       = "/var/log/journal" // explicit path required; default discovery silently reads nothing
   labels     = {job = "caddy"}
   forward_to = [loki.process.caddy.receiver]
 }
@@ -17,18 +18,20 @@ loki.source.journal "caddy" {
 loki.process "caddy" {
   forward_to = [loki.write.loki.receiver]
 
-  // Caddy access log line:
-  // {"ts":"...","request":{"host":"...","method":"...","uri":"...","proto":"..."},
-  //  "remote_ip":"...","proto":"...","status":200,"bytes_sent":123,"duration":0.001,"user_agent":"..."}
+  // Caddy access log line (2.10):
+  // {"level":"info","ts":<unix float>,"logger":"http.log.access","msg":"NOP",
+  //  "request":{"remote_ip","client_ip","proto","method","host","uri","headers",...},
+  //  "bytes_read","duration","size","status","resp_headers"}
+  // user_agent lives in request.headers["User-Agent"]; bytes sent = "size".
   stage.json {
     expressions = {
       ts         = "ts",
       host       = "request.host",
       method     = "request.method",
-      remote_ip  = "remote_ip",
+      remote_ip  = "request.remote_ip",
       status     = "to_string(status)",
-      user_agent = "user_agent",
-      bytes_sent = "to_string(bytes_sent)",
+      user_agent = "request.headers.\"User-Agent\"",
+      bytes_sent = "to_string(size)",
     }
   }
 
@@ -41,7 +44,7 @@ loki.process "caddy" {
 
   stage.timestamp {
     source            = "ts"
-    format            = "RFC3339"
+    format            = "Unix"
     action_on_failure = "skip"
   }
 

@@ -66,7 +66,8 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:12345/-/ready || exit 1"]
+      # no wget/curl in image; binary liveness check
+      test: ["CMD", "/usr/bin/alloy", "--version"]
       interval: 30s
       timeout: 5s
       retries: 5
