@@ -1,0 +1,62 @@
+// Caddy access-log analytics pipeline.
+//
+// Caddy runs with the docker journald log driver (tag "caddy"), so access logs
+// land in the systemd journal with SYSLOG_IDENTIFIER=caddy — same source
+// CrowdSec consumes. We tail the journal, keep only caddy entries, parse the
+// Caddy JSON access log, and index a small set of low-cardinality labels
+// (host, method, remote_ip, status). URI/user-agent/bytes stay in the raw
+// line and are extracted at query time with `| json`.
+
+loki.source.journal "caddy" {
+  matches    = "SYSLOG_IDENTIFIER=caddy"
+  max_age    = "720h" // backfill depth on (re)start, bounded by journald retention
+  labels     = {job = "caddy"}
+  forward_to = [loki.process.caddy.receiver]
+}
+
+loki.process "caddy" {
+  forward_to = [loki.write.loki.receiver]
+
+  // Caddy access log line:
+  // {"ts":"...","request":{"host":"...","method":"...","uri":"...","proto":"..."},
+  //  "remote_ip":"...","proto":"...","status":200,"bytes_sent":123,"duration":0.001,"user_agent":"..."}
+  stage.json {
+    expressions = {
+      ts         = "ts",
+      host       = "request.host",
+      method     = "request.method",
+      remote_ip  = "remote_ip",
+      status     = "to_string(status)",
+      user_agent = "user_agent",
+      bytes_sent = "to_string(bytes_sent)",
+    }
+  }
+
+  // Caddy app logs share the same journal identifier; drop anything that
+  // isn't an access-log entry (no request.host).
+  stage.drop {
+    source     = "host"
+    expression = "^$"
+  }
+
+  stage.timestamp {
+    source            = "ts"
+    format            = "RFC3339"
+    action_on_failure = "skip"
+  }
+
+  stage.labels {
+    values = {
+      host      = "",
+      method    = "",
+      remote_ip = "",
+      status    = "",
+    }
+  }
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

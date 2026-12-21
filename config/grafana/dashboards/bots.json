@@ -1,0 +1,42 @@
+{
+  "uid": "caddy-bots",
+  "title": "Caddy — Bots & Clients",
+  "tags": ["caddy", "loki"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5m",
+  "time": {"from": "now-24h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Scanner/bot share (24h)",
+      "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.5}, {"color": "red", "value": 0.9}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"},
+      "targets": [{"refId": "A", "query": "sum(count_over_time({job=\"caddy\"} |~ \"(?i)(curl|wget|python|go-http|nikto|zgrab|masscan|nmap|sqlmap|nuclei|dirbuster|gobuster|ffuf|httpx|[0-9a-f]{32})\" [24h])) / sum(count_over_time({job=\"caddy\"}[24h]))", "instant": true}]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Top 5 user-agents over time",
+      "gridPos": {"h": 10, "w": 16, "x": 8, "y": 0},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["sum"]}, "tooltip": {"mode": "multi"}},
+      "targets": [{"refId": "A", "query": "topk(5, sum by (user_agent) (count_over_time({job=\"caddy\"} | json [1h])))", "legendFormat": "{{user_agent}}"}]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Browser vs scanner (24h)",
+      "gridPos": {"h": 10, "w": 8, "x": 0, "y": 4},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {"refId": "A", "query": "sum(count_over_time({job=\"caddy\"} |~ \"(?i)(mozilla|chrome|safari|firefox|edge|opera)\" [24h]))", "instant": true, "format": "table"},
+        {"refId": "B", "query": "sum(count_over_time({job=\"caddy\"} |~ \"(?i)(curl|wget|python|go-http|nikto|zgrab|masscan|nmap|sqlmap|nuclei|dirbuster|gobuster|ffuf|httpx|[0-9a-f]{32})\" [24h]))", "instant": true, "format": "table"}
+      ]
+    }
+  ]
+}

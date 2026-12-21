@@ -1,0 +1,53 @@
+{
+  "uid": "caddy-top-talkers",
+  "title": "Caddy — Top Talkers",
+  "tags": ["caddy", "loki"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5m",
+  "time": {"from": "now-24h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Top IPs (24h)",
+      "gridPos": {"h": 10, "w": 8, "x": 0, "y": 0},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [{"refId": "A", "query": "topk(15, sum by (remote_ip) (count_over_time({job=\"caddy\"}[24h])))", "instant": true, "format": "table"}]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Top URIs (24h)",
+      "gridPos": {"h": 10, "w": 8, "x": 8, "y": 0},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [{"refId": "A", "query": "topk(15, sum by (uri) (count_over_time({job=\"caddy\"} | json [24h])))", "instant": true, "format": "table"}]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Top user-agents (24h)",
+      "gridPos": {"h": 10, "w": 8, "x": 16, "y": 0},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [{"refId": "A", "query": "topk(10, sum by (user_agent) (count_over_time({job=\"caddy\"} | json [24h])))", "instant": true, "format": "table"}]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Requests by site (24h)",
+      "gridPos": {"h": 10, "w": 8, "x": 0, "y": 10},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [{"refId": "A", "query": "sum by (host) (count_over_time({job=\"caddy\"}[24h]))", "instant": true, "format": "table"}]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Top 5 IPs over time",
+      "gridPos": {"h": 10, "w": 16, "x": 8, "y": 10},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"refId": "A", "query": "topk(5, sum by (remote_ip) (count_over_time({job=\"caddy\"}[1h])))", "legendFormat": "{{remote_ip}}"}]
+    }
+  ]
+}
