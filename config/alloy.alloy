@@ -36,12 +36,12 @@ loki.process "caddy" {
   }
 
   // Caddy app logs share the same journal identifier. Drop the known app
-  // loggers first. (JMESPath extraction of request.* yields no key on these
-  // lines, and stage.drop keeps lines whose source is missing — hence the
-  // explicit enumeration; RE2 has no negative lookahead.)
+  // loggers (exact set, anchored — http.log.access* must survive). RE2 has
+  // no negative lookahead, so a new app logger would leak through as a
+  // host-less stream; add it here if that ever happens.
   stage.drop {
     source     = "logger"
-    expression = "^(tls|http|admin)(\\..*)?$"
+    expression = "^(tls|tls\\.cache\\.maintenance|http|http\\.auto_https|http\\.log|admin|pki|ca)$"
   }
 
   // Caddy lifecycle lines have no logger field at all (boot/shutdown/GOMEMLIMIT).
