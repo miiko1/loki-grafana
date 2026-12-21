@@ -38,7 +38,7 @@ services:
       - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "3002:3000"
+      - "3003:3000"
     secrets:
       - grafana_admin_password
     restart: unless-stopped
