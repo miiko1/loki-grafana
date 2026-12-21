@@ -36,10 +36,11 @@ loki.process "caddy" {
 
   // Caddy app logs share the same journal identifier (tls, http, admin...);
   // keep only access-log entries. (request.host is null, not empty, on app
-  // logs, so keying the drop off it doesn't work.)
-  stage.drop {
+  // logs, so keying the drop off it doesn't work. RE2 has no negative
+  // lookahead, hence keep-instead-of-drop.)
+  stage.keep {
     source     = "logger"
-    expression = "^(?!http\\.log\\.access$).*$"
+    expression = "^http\\.log\\.access$"
   }
 
   stage.timestamp {
