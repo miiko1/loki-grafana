@@ -31,16 +31,17 @@ loki.process "caddy" {
       method    = "request.method",
       remote_ip = "request.remote_ip",
       status    = "to_string(status)",
+      is_access = "logger == 'http.log.access'",
     }
   }
 
-  // Caddy app logs share the same journal identifier (tls, http, admin...);
-  // keep only access-log entries. (request.host is null, not empty, on app
-  // logs, so keying the drop off it doesn't work. RE2 has no negative
-  // lookahead, hence keep-instead-of-drop.)
-  stage.keep {
-    source     = "logger"
-    expression = "^http\\.log\\.access$"
+  // Caddy app logs share the same journal identifier (tls, http, admin...).
+  // Keep only access-log entries. (request.host is absent/null on app logs,
+  // so keying the drop off it doesn't work; RE2 has no negative lookahead,
+  // so a JMESPath boolean marker is the robust filter.)
+  stage.drop {
+    source     = "is_access"
+    expression = "^false$"
   }
 
   stage.timestamp {
