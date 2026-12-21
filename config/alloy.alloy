@@ -41,13 +41,13 @@ loki.process "caddy" {
   // host-less stream; add it here if that ever happens.
   stage.drop {
     source     = "logger"
-    expression = "^(tls|tls\\.cache\\.maintenance|http|http\\.auto_https|http\\.log|http\\.acme_client|admin|admin\\.api|pki|ca|caddyfile)$"
+    expression = "^(tls|tls\\.cache\\.maintenance|tls\\.obtain|http|http\\.auto_https|http\\.log|http\\.acme_client|admin|admin\\.api|pki|ca|caddyfile|watcher)$"
   }
 
   // Caddy lifecycle lines have no logger field at all (boot/shutdown/GOMEMLIMIT).
   stage.drop {
     source     = "msg"
-    expression = "^(GOMEMLIMIT is updated|adapted config to JSON|autosaved config.*|exiting; byeee!!.*|maxprocs: Leaving.*|serving initial configuration|shutdown complete|shutting down apps, then terminating|using config from file|http: Server closed|cleaned up expired certificates.*)$"
+    expression = "^(GOMEMLIMIT is updated|adapted config to JSON|autosaved config.*|exiting; byeee!!.*|maxprocs: Leaving.*|serving initial configuration|shutdown complete|shutting down apps, then terminating|using config from file|http: Server closed|cleaned up expired certificates.*|Unnecessary header_up .*)$"
   }
 
   stage.timestamp {
