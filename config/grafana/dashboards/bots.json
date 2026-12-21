@@ -25,7 +25,7 @@
       "datasource": {"type": "loki", "uid": "loki"},
       "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["sum"]}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "topk(5, sum by (user_agent) (count_over_time({job=\"caddy\"} | json [1h])))", "legendFormat": "{{user_agent}}"}]
+      "targets": [{"refId": "A", "query": "topk(5, sum by (ua) (count_over_time({job=\"caddy\"} | regexp \"User-Agent...\\x22(?P<ua>[^\\x22]*)\" [1h])))", "legendFormat": "{{ua}}"}]
     },
     {
       "id": 3,

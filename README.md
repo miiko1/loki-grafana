@@ -17,7 +17,8 @@ provisioned dashboards.
 
 Indexed labels: `job="caddy"`, `host`, `method`, `remote_ip`, `status`.
 `uri`, `user_agent`, `bytes_sent`, `duration` stay in the raw JSON line and are
-extracted in LogQL with `| json` — keeps stream cardinality sane.
+extracted in LogQL — `| json uri="request.uri"` for URIs, a regexp for the
+User-Agent header (Caddy logs it as an array). Keeps stream cardinality sane.
 
 ## Setup
 

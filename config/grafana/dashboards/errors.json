@@ -25,7 +25,7 @@
       "datasource": {"type": "loki", "uid": "loki"},
       "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
       "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "topk(5, sum by (uri) (count_over_time({job=\"caddy\", status=~\"[45]..\"} | json [1h])))", "legendFormat": "{{uri}}"}]
+      "targets": [{"refId": "A", "query": "topk(5, sum by (uri) (count_over_time({job=\"caddy\", status=~\"[45]..\"} | json uri=\"request.uri\" [1h])))", "legendFormat": "{{uri}}"}]
     },
     {
       "id": 3,

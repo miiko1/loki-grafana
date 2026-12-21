@@ -21,7 +21,7 @@
       "title": "Top URIs (24h)",
       "gridPos": {"h": 10, "w": 8, "x": 8, "y": 0},
       "datasource": {"type": "loki", "uid": "loki"},
-      "targets": [{"refId": "A", "query": "topk(15, sum by (uri) (count_over_time({job=\"caddy\"} | json [24h])))", "instant": true, "format": "table"}]
+      "targets": [{"refId": "A", "query": "topk(15, sum by (uri) (count_over_time({job=\"caddy\"} | json uri=\"request.uri\" [24h])))", "instant": true, "format": "table"}]
     },
     {
       "id": 3,
@@ -29,7 +29,7 @@
       "title": "Top user-agents (24h)",
       "gridPos": {"h": 10, "w": 8, "x": 16, "y": 0},
       "datasource": {"type": "loki", "uid": "loki"},
-      "targets": [{"refId": "A", "query": "topk(10, sum by (user_agent) (count_over_time({job=\"caddy\"} | json [24h])))", "instant": true, "format": "table"}]
+      "targets": [{"refId": "A", "query": "topk(10, sum by (ua) (count_over_time({job=\"caddy\"} | regexp \"User-Agent...\\x22(?P<ua>[^\\x22]*)\" [24h])))", "instant": true, "format": "table"}]
     },
     {
       "id": 4,
