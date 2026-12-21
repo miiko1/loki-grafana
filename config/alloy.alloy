@@ -41,7 +41,7 @@ loki.process "caddy" {
   // host-less stream; add it here if that ever happens.
   stage.drop {
     source     = "logger"
-    expression = "^(tls|tls\\.cache\\.maintenance|http|http\\.auto_https|http\\.log|admin|admin\\.api|pki|ca)$"
+    expression = "^(tls|tls\\.cache\\.maintenance|http|http\\.auto_https|http\\.log|http\\.acme_client|admin|admin\\.api|pki|ca|caddyfile)$"
   }
 
   // Caddy lifecycle lines have no logger field at all (boot/shutdown/GOMEMLIMIT).
