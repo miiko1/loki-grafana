@@ -14,7 +14,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
       "datasource": {"type": "loki", "uid": "loki"},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "area"},
-      "targets": [{"refId": "A", "query": "sum(count_uniq_over_time({job=\"caddy\"}[24h]))", "instant": true}]
+      "targets": [{"refId": "A", "query": "count(count by (remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))", "instant": true}]
     },
     {
       "id": 2,
@@ -24,7 +24,7 @@
       "datasource": {"type": "loki", "uid": "loki"},
       "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10, "showLegend": true}}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi"}},
-      "targets": [{"refId": "A", "query": "sum by (host) (count_uniq_over_time({job=\"caddy\"}[1h]))", "legendFormat": "{{host}}"}]
+      "targets": [{"refId": "A", "query": "count by (host) (count by (host, remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[1h])))", "legendFormat": "{{host}}"}]
     },
     {
       "id": 3,
@@ -36,7 +36,7 @@
         {"id": "seriesToColumns"},
         {"id": "organize", "options": {"excludeByName": {"Time": true}, "indexByName": {}, "renameByName": {"Value #A": "unique IPs"}}}
       ],
-      "targets": [{"refId": "A", "query": "sum by (host) (count_uniq_over_time({job=\"caddy\"}[24h]))", "instant": true, "format": "table"}]
+      "targets": [{"refId": "A", "query": "count by (host) (count by (host, remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))", "instant": true, "format": "table"}]
     }
   ]
 }

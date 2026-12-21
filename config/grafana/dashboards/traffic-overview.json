@@ -23,7 +23,7 @@
       "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
       "datasource": {"type": "loki", "uid": "loki"},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "none"},
-      "targets": [{"refId": "A", "query": "sum(count_uniq_over_time({job=\"caddy\"}[24h]))", "instant": true}]
+      "targets": [{"refId": "A", "query": "count(count by (remote_ip) (count_over_time({job=\"caddy\", remote_ip!=\"\"}[24h])))", "instant": true}]
     },
     {
       "id": 3,
