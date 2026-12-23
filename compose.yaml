@@ -75,7 +75,183 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
 
+  # ---- Phase 3: observability (prometheus stack) ----
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=90d
+      - --web.enable-lifecycle
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./config/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prom_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./config/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - am_data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9093/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /:/host:ro,rslave
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  # postgres_exporter: one per PG cluster, attached to that cluster's network.
+  # Credentials: PG_MONITOR_PASSWORD from dockhand env store (.env.dockhand).
+  pg-netbox:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@netbox-postgres-1:5432/netbox?sslmode=disable"
+    networks: [default, netbox_default]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-scanopy:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@scanopy-postgres-1:5432/scanopy?sslmode=disable"
+    networks: [default, scanopy_scanopy]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-rallly:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@rallly-db-1:5432/rallly?sslmode=disable"
+    networks: [default, rallly_default]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-openleague:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@openleague-db-1:5432/openleague?sslmode=disable"
+    networks: [default, openleague_default]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-keycloak:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@keycloak-postgres-1:5432/keycloak?sslmode=disable"
+    networks: [default, keycloak_keycloak_to_postgres]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-gitea:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@gitea-db-1:5432/gitea?sslmode=disable"
+    networks: [default, gitea_gitea]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-outline:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@outline-postgres-1:5432/outline?sslmode=disable"
+    networks: [default, outline_default]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  pg-immich:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_NAME: "postgres://monitor:${PG_MONITOR_PASSWORD}@immich_postgres:5432/immich?sslmode=disable"
+    networks: [default, immich_default]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  netbox_default:
+    external: true
+  scanopy_scanopy:
+    external: true
+  rallly_default:
+    external: true
+  openleague_default:
+    external: true
+  keycloak_keycloak_to_postgres:
+    external: true
+  gitea_gitea:
+    external: true
+  outline_default:
+    external: true
+  immich_default:
+    external: true
+
 volumes:
   loki_data:
   grafana_data:
   alloy_data:
+  prom_data:
+  am_data:

@@ -1,0 +1,56 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["192.168.1.21:9100"]
+        labels: {host: docker-ubuntu}
+      - targets: ["192.168.1.119:9100"]
+        labels: {host: docker-staging}
+      - targets: ["167.104.103.222:9100"]
+        labels: {host: sg-docker-vps}
+
+  - job_name: pve
+    metrics_path: /pve
+    params:
+      target: ["192.168.1.10"]
+    static_configs:
+      - targets: ["192.168.1.21:9221"]
+        labels: {host: pve}
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["pg-netbox:9187"]
+        labels: {db: netbox}
+      - targets: ["pg-scanopy:9187"]
+        labels: {db: scanopy}
+      - targets: ["pg-rallly:9187"]
+        labels: {db: rallly}
+      - targets: ["pg-openleague:9187"]
+        labels: {db: openleague}
+      - targets: ["pg-keycloak:9187"]
+        labels: {db: keycloak}
+      - targets: ["pg-gitea:9187"]
+        labels: {db: gitea}
+      - targets: ["pg-outline:9187"]
+        labels: {db: outline}
+      - targets: ["pg-immich:9187"]
+        labels: {db: immich}
